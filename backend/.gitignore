@@ -1,0 +1,6 @@
+node_modules/
+*.sqlite
+historial_ventas.xlsx
+/invoices/*.pdf
+.env
+.DS_Store
