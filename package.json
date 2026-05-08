@@ -1,0 +1,13 @@
+{
+  "name": "proyecto-integrador-3",
+  "version": "1.0.0",
+  "description": "Proyecto integrador: caja registradora con frontend y backend",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "start": "node backend/src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caja Registradora</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <section id="login-section" class="card">
+      <h1>Caja Registradora</h1>
+      <p class="muted">Sistema de ventas e inventario</p>
+      <form id="login-form" class="grid">
+        <label>
+          Usuario
+          <input id="username" type="text" required autocomplete="username" />
+        </label>
+        <label>
+          Contraseña
+          <input id="password" type="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit">Iniciar sesión</button>
+      </form>
+      <p id="login-message" class="msg"></p>
+      <small class="muted">Usuarios iniciales: admin/admin123 y cajero/caja123</small>
+    </section>
+
+    <section id="app-section" class="hidden">
+      <header class="topbar card">
+        <div>
+          <h2>Caja Registradora</h2>
+          <p class="muted">Usuario: <strong id="user-label"></strong></p>
+        </div>
+        <button id="logout-btn" class="secondary">Cerrar sesión</button>
+      </header>
+
+      <nav class="tabs card">
+        <button type="button" class="tab-btn active" data-tab-target="ventas">Ventas</button>
+        <button type="button" class="tab-btn" data-tab-target="productos" data-admin-only="true">Productos</button>
+        <button type="button" class="tab-btn" data-tab-target="historial">Historial</button>
+        <button type="button" class="tab-btn" data-tab-target="reportes">Reportes</button>
+        <button type="button" class="tab-btn" data-tab-target="auditoria" data-admin-only="true">Auditoría</button>
+        <button type="button" class="tab-btn" data-tab-target="caja">Caja</button>
+      </nav>
+
+      <section id="tab-ventas" class="tab-content active">
+        <div class="columns">
+          <article class="card">
+            <h3>Productos</h3>
+            <input id="sale-product-search" type="text" placeholder="Buscar por nombre, SKU o categoría..." />
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Nombre</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="sale-products-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Carrito</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cart-body"></tbody>
+              </table>
+            </div>
+
+            <div class="totals">
+              <p>Subtotal: <strong id="subtotal-value">$0.00</strong></p>
+              <p>Impuesto: <strong id="tax-value">$0.00</strong></p>
+              <p>Total: <strong id="total-value">$0.00</strong></p>
+            </div>
+
+            <div class="grid">
+              <label>
+                Método de pago
+                <select id="payment-method">
+                  <option value="EFECTIVO">Efectivo</option>
+                  <option value="TARJETA">Tarjeta</option>
+                  <option value="TRANSFERENCIA">Transferencia</option>
+                </select>
+              </label>
+              <label>
+                Nota (opcional)
+                <textarea id="sale-notes" rows="3" placeholder="Ej. descuento autorizado por gerente"></textarea>
+              </label>
+            </div>
+
+            <button id="complete-sale-btn">Finalizar venta y generar recibo</button>
+            <p id="sale-message" class="msg"></p>
+
+            <section id="receipt-card" class="receipt hidden">
+              <h4>Último recibo</h4>
+              <div id="receipt-content"></div>
+              <button id="print-receipt-btn" class="secondary">Imprimir recibo</button>
+            </section>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-productos" class="tab-content">
+        <article class="card">
+          <h3>Gestión de productos</h3>
+          <form id="product-form" class="grid product-grid">
+            <label>
+              Nombre
+              <input id="product-name" type="text" required />
+            </label>
+            <label>
+              SKU
+              <input id="product-sku" type="text" required />
+            </label>
+            <label>
+              Categoría
+              <input id="product-category" type="text" />
+            </label>
+            <label>
+              Precio
+              <input id="product-price" type="number" step="0.01" min="0" required />
+            </label>
+            <label>
+              Stock
+              <input id="product-stock" type="number" min="0" required />
+            </label>
+            <label>
+              Stock mínimo
+              <input id="product-min-stock" type="number" min="0" value="5" required />
+            </label>
+            <div class="button-row">
+              <button id="product-submit-btn" type="submit">Guardar producto</button>
+              <button id="product-cancel-btn" type="button" class="secondary hidden">Cancelar edición</button>
+            </div>
+          </form>
+
+          <p id="product-message" class="msg"></p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Nombre</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th>Mínimo</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="products-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="tab-historial" class="tab-content">
+        <article class="card">
+          <h3>Historial de ventas</h3>
+          <div class="filters">
+            <label>
+              Desde
+              <input id="history-from" type="date" />
+            </label>
+            <label>
+              Hasta
+              <input id="history-to" type="date" />
+            </label>
+            <label>
+              Recibo
+              <input id="history-receipt" type="text" placeholder="REC-..." />
+            </label>
+            <button id="refresh-history-btn" type="button">Buscar</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recibo</th>
+                  <th>Fecha</th>
+                  <th>Cajero</th>
+                  <th>Método</th>
+                  <th>Estado</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+
+          <p id="history-message" class="msg"></p>
+          <pre id="history-detail" class="detail-box">Selecciona una venta para ver el detalle.</pre>
+        </article>
+      </section>
+
+      <section id="tab-reportes" class="tab-content">
+        <article class="card">
+          <h3>Reportes</h3>
+          <div class="filters">
+            <label>
+              Desde
+              <input id="report-from" type="date" />
+            </label>
+            <label>
+              Hasta
+              <input id="report-to" type="date" />
+            </label>
+            <button id="load-reports-btn" type="button">Actualizar reportes</button>
+          </div>
+
+          <div class="report-charts columns">
+            <article class="card chart-card">
+              <h4>Ventas por día</h4>
+              <canvas id="daily-sales-chart" height="220"></canvas>
+            </article>
+            <article class="card chart-card">
+              <h4>Métodos de pago</h4>
+              <canvas id="payment-method-chart" height="220"></canvas>
+            </article>
+            <article class="card chart-card">
+              <h4>Productos más vendidos</h4>
+              <canvas id="top-products-chart" height="220"></canvas>
+            </article>
+          </div>
+
+          <div class="report-cards">
+            <div class="report-card">
+              <span>Transacciones</span>
+              <strong id="rep-transactions">0</strong>
+            </div>
+            <div class="report-card">
+              <span>Subtotal</span>
+              <strong id="rep-subtotal">$0.00</strong>
+            </div>
+            <div class="report-card">
+              <span>Impuestos</span>
+              <strong id="rep-tax">$0.00</strong>
+            </div>
+            <div class="report-card">
+              <span>Ingresos</span>
+              <strong id="rep-revenue">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="columns reports-columns">
+            <div>
+              <h4>Ventas por método de pago</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Método</th>
+                      <th>Transacciones</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payment-breakdown-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4>Productos más vendidos</h4>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Unidades</th>
+                      <th>Ingreso</th>
+                    </tr>
+                  </thead>
+                  <tbody id="top-products-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <h4>Stock bajo</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Producto</th>
+                  <th>Categoría</th>
+                  <th>Stock</th>
+                  <th>Mínimo</th>
+                </tr>
+              </thead>
+              <tbody id="low-stock-body"></tbody>
+            </table>
+          </div>
+          <p id="reports-message" class="msg"></p>
+        </article>
+      </section>
+
+      <section id="tab-auditoria" class="tab-content" data-admin-only="true">
+        <article class="card">
+          <h3>Auditoría</h3>
+          <div class="filters">
+            <button id="refresh-audit-btn" type="button">Actualizar auditoría</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Usuario</th>
+                  <th>Acción</th>
+                  <th>Entidad</th>
+                  <th>ID</th>
+                  <th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="audit-logs-body"></tbody>
+            </table>
+          </div>
+          <p id="audit-message" class="msg"></p>
+        </article>
+      </section>
+
+      <section id="tab-caja" class="tab-content">
+        <article class="card">
+          <h3>Apertura y cierre de caja</h3>
+          <div id="cash-session-info" class="cash-info"></div>
+
+          <div class="columns">
+            <form id="open-cash-form" class="card soft">
+              <h4>Abrir caja</h4>
+              <label>
+                Monto inicial
+                <input id="open-amount" type="number" step="0.01" min="0" required />
+              </label>
+              <button type="submit">Abrir caja</button>
+            </form>
+
+            <form id="close-cash-form" class="card soft">
+              <h4>Cerrar caja</h4>
+              <label>
+                Monto final contado
+                <input id="close-amount" type="number" step="0.01" min="0" required />
+              </label>
+              <button type="submit">Cerrar caja</button>
+            </form>
+          </div>
+
+          <p id="cash-message" class="msg"></p>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
