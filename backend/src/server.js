@@ -65,12 +65,17 @@ function formatDateForReceipt() {
 }
 
 async function generateReceiptNumber() {
-  const datePart = formatDateForReceipt();
-  const todayCount = await get(
-    "SELECT COUNT(*) AS total FROM sales WHERE date(created_at) = date('now', 'localtime')"
-  );
-  const nextSequence = String((todayCount?.total || 0) + 1).padStart(4, "0");
-  return `REC-${datePart}-${nextSequence}`;
+  const now = new Date();
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const seconds = String(now.getSeconds()).padStart(2, "0");
+
+  return `REC-${year}${month}${day}-${hours}${minutes}${seconds}`;
 }
 
 async function recordAuditLog(userId, action, entity, entityId = null, details = null) {
@@ -135,7 +140,7 @@ async function getSaleDetailById(saleId) {
         s.cancelled_at AS cancelledAt,
         c.username AS cancelledBy
       FROM sales s
-      JOIN users u ON u.id = s.user_id
+      LEFT JOIN users u ON u.id = s.user_id
       LEFT JOIN users c ON c.id = s.cancelled_by
       WHERE s.id = ?
     `,
@@ -686,6 +691,7 @@ app.post("/api/sales", authRequired, async (req, res, next) => {
       return getSaleDetailById(saleResult.id);
     });
 
+    console.log("VENTA CREADA:", createdSale);
     res.status(201).json(createdSale);
   } catch (error) {
     next(error);

@@ -686,6 +686,7 @@ async function loadSalesHistory() {
 
     const suffix = query.toString() ? `?${query.toString()}` : "";
     salesCache = await apiFetch(`/sales${suffix}`);
+    console.log("VENTAS:", salesCache);
     renderSalesHistory();
   } catch (error) {
     setMessage(ui.historyMessage, error.message, "error");
