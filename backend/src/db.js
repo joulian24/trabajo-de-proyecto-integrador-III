@@ -69,7 +69,7 @@ async function initDb() {
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK(role IN ('admin', 'cajero')),
       active INTEGER NOT NULL DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      created_at DATETIME DEFAULT (datetime('now', 'localtime'))
     )
   `);
 
@@ -83,8 +83,8 @@ async function initDb() {
       stock INTEGER NOT NULL CHECK(stock >= 0),
       min_stock INTEGER NOT NULL DEFAULT 5 CHECK(min_stock >= 0),
       active INTEGER NOT NULL DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      created_at DATETIME DEFAULT (datetime('now', 'localtime')),
+      updated_at DATETIME DEFAULT (datetime('now', 'localtime'))
     )
   `);
 
@@ -100,7 +100,7 @@ async function initDb() {
       status TEXT NOT NULL DEFAULT 'COMPLETED' CHECK(status IN ('COMPLETED', 'CANCELLED')),
       notes TEXT,
       cancelled_by INTEGER,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      created_at DATETIME DEFAULT (datetime('now', 'localtime')),
       cancelled_at DATETIME,
       FOREIGN KEY(user_id) REFERENCES users(id),
       FOREIGN KEY(cancelled_by) REFERENCES users(id)
@@ -127,7 +127,7 @@ async function initDb() {
       sale_id INTEGER NOT NULL,
       user_id INTEGER NOT NULL,
       reason TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      created_at DATETIME DEFAULT (datetime('now', 'localtime')),
       FOREIGN KEY(sale_id) REFERENCES sales(id),
       FOREIGN KEY(user_id) REFERENCES users(id)
     )
@@ -143,7 +143,7 @@ async function initDb() {
       closing_amount REAL,
       difference REAL,
       status TEXT NOT NULL DEFAULT 'OPEN' CHECK(status IN ('OPEN', 'CLOSED')),
-      opened_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      opened_at DATETIME DEFAULT (datetime('now', 'localtime')),
       closed_at DATETIME,
       FOREIGN KEY(opened_by) REFERENCES users(id),
       FOREIGN KEY(closed_by) REFERENCES users(id)
@@ -158,7 +158,7 @@ async function initDb() {
       entity TEXT NOT NULL,
       entity_id INTEGER,
       details TEXT,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      created_at DATETIME DEFAULT (datetime('now', 'localtime')),
       FOREIGN KEY(user_id) REFERENCES users(id)
     )
   `);

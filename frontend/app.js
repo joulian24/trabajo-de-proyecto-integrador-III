@@ -170,7 +170,11 @@ async function switchTab(tabName) {
     content.classList.toggle("active", content.id === `tab-${tabName}`);
   });
 
-  if (tabName === "auditoria" && isAdmin()) {
+  if (tabName === "historial") {
+    await loadSalesHistory();
+  } else if (tabName === "reportes") {
+    await loadReports();
+  } else if (tabName === "auditoria" && isAdmin()) {
     await loadAuditLogs();
   }
 }
@@ -685,10 +689,13 @@ async function loadSalesHistory() {
     }
 
     const suffix = query.toString() ? `?${query.toString()}` : "";
+    console.log("TOKEN:", token);
+    console.log("URL:", `/sales${suffix}`);
     salesCache = await apiFetch(`/sales${suffix}`);
     console.log("VENTAS:", salesCache);
     renderSalesHistory();
   } catch (error) {
+    console.error("ERROR CARGANDO HISTORIAL:", error);
     setMessage(ui.historyMessage, error.message, "error");
   }
 }

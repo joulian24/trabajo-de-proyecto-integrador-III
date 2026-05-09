@@ -421,7 +421,7 @@ app.put("/api/products/:id", authRequired, adminRequired, async (req, res, next)
           price = ?,
           stock = ?,
           min_stock = ?,
-          updated_at = CURRENT_TIMESTAMP
+          updated_at = datetime('now', 'localtime')
         WHERE id = ?
       `,
       [name, sku, category || "General", price, stock, minStock, productId]
@@ -483,7 +483,7 @@ app.patch(
       const result = await run(
         `
           UPDATE products
-          SET stock = ?, updated_at = CURRENT_TIMESTAMP
+          SET stock = ?, updated_at = datetime('now', 'localtime')
           WHERE id = ? AND active = 1
         `,
         [stock, productId]
@@ -533,7 +533,7 @@ app.delete(
       const result = await run(
         `
           UPDATE products
-          SET active = 0, updated_at = CURRENT_TIMESTAMP
+          SET active = 0, updated_at = datetime('now', 'localtime')
           WHERE id = ?
         `,
         [productId]
@@ -673,7 +673,7 @@ app.post("/api/sales", authRequired, async (req, res, next) => {
         await run(
           `
             UPDATE products
-            SET stock = stock - ?, updated_at = CURRENT_TIMESTAMP
+            SET stock = stock - ?, updated_at = datetime('now', 'localtime')
             WHERE id = ?
           `,
           [item.quantity, item.productId]
@@ -805,7 +805,7 @@ app.post(
           await run(
             `
               UPDATE products
-              SET stock = stock + ?, updated_at = CURRENT_TIMESTAMP
+              SET stock = stock + ?, updated_at = datetime('now', 'localtime')
               WHERE id = ?
             `,
             [Number(item.quantity), Number(item.productId)]
@@ -817,7 +817,7 @@ app.post(
             UPDATE sales
             SET
               status = 'CANCELLED',
-              cancelled_at = CURRENT_TIMESTAMP,
+              cancelled_at = datetime('now', 'localtime'),
               cancelled_by = ?
             WHERE id = ?
           `,
@@ -964,7 +964,7 @@ app.post("/api/cash/close", authRequired, async (req, res, next) => {
           closing_amount = ?,
           difference = ?,
           closed_by = ?,
-          closed_at = CURRENT_TIMESTAMP
+          closed_at = datetime('now', 'localtime')
         WHERE id = ?
       `,
       [expectedAmount, finalClosingAmount, difference, req.user.id, openSession.id]
