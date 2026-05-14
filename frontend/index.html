@@ -2,16 +2,27 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Caja Registradora</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="container">
-    <section id="login-section" class="card">
-      <h1>Caja Registradora</h1>
-      <p class="muted">Sistema de ventas e inventario</p>
-      <form id="login-form" class="grid">
+    <section id="login-section">
+  <div class="card-login">
+    <h1>Caja Registradora</h1>
+    <p class="muted">Sistema de ventas e inventario</p>
+
+    <form id="login-form" class="grid">
         <label>
           Usuario
           <input id="username" type="text" required autocomplete="username" />
@@ -23,28 +34,110 @@
         <button type="submit">Iniciar sesión</button>
       </form>
       <p id="login-message" class="msg"></p>
-      <small class="muted">Usuarios iniciales: admin/admin123 y cajero/caja123</small>
+  </div>
+</section>
+
+    <section id="app-section" class="hidden app-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h2 class="logo-title">Caja registradora</h2>
+      <p class="muted">
+        Usuario:
+        <strong id="user-label"></strong>
+      </p>
+    </div>
+
+<nav class="sidebar-nav">
+
+  <button type="button" class="tab-btn active" data-tab-target="dashboard">
+    Dashboard
+  </button>
+
+  <button type="button" class="tab-btn" data-tab-target="ventas">
+    Ventas
+  </button>
+
+  <button
+    type="button"
+    class="tab-btn"
+    data-tab-target="productos"
+    data-admin-only="true"
+  >
+    Productos
+  </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab-target="historial"
+      >
+        Historial
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab-target="reportes"
+      >
+        Reportes
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab-target="auditoria"
+        data-admin-only="true"
+      >
+        Auditoría
+      </button>
+
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab-target="caja"
+      >
+        Caja
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button id="logout-btn" class="secondary logout-btn">
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-content">
+  <section id="tab-dashboard" class="tab-content active">
+
+  <div class="dashboard-grid">
+
+    <article class="dashboard-card">
+      <h3>Ventas hoy</h3>
+      <p id="dashboard-sales">$0</p>
+    </article>
+
+    <article class="dashboard-card">
+      <h3>Transacciones</h3>
+      <p id="dashboard-transactions">0</p>
+    </article>
+
+    <article class="dashboard-card">
+      <h3>Stock bajo</h3>
+      <p id="dashboard-low-stock">0</p>
+    </article>
+
+    <article class="dashboard-card">
+      <h3>Usuario activo</h3>
+      <p id="dashboard-user">Admin</p>
+    </article>
+
+  </div>
+
     </section>
 
-    <section id="app-section" class="hidden">
-      <header class="topbar card">
-        <div>
-          <h2>Caja Registradora</h2>
-          <p class="muted">Usuario: <strong id="user-label"></strong></p>
-        </div>
-        <button id="logout-btn" class="secondary">Cerrar sesión</button>
-      </header>
-
-      <nav class="tabs card">
-        <button type="button" class="tab-btn active" data-tab-target="ventas">Ventas</button>
-        <button type="button" class="tab-btn" data-tab-target="productos" data-admin-only="true">Productos</button>
-        <button type="button" class="tab-btn" data-tab-target="historial">Historial</button>
-        <button type="button" class="tab-btn" data-tab-target="reportes">Reportes</button>
-        <button type="button" class="tab-btn" data-tab-target="auditoria" data-admin-only="true">Auditoría</button>
-        <button type="button" class="tab-btn" data-tab-target="caja">Caja</button>
-      </nav>
-
-      <section id="tab-ventas" class="tab-content active">
+      <section id="tab-ventas" class="tab-content">
         <div class="columns">
           <article class="card">
             <h3>Productos</h3>
@@ -114,7 +207,7 @@
           </article>
         </div>
       </section>
-
+      
       <section id="tab-productos" class="tab-content">
         <article class="card">
           <h3>Gestión de productos</h3>
@@ -365,6 +458,7 @@
           <p id="cash-message" class="msg"></p>
         </article>
       </section>
+      </div>
     </section>
   </main>
 

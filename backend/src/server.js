@@ -560,6 +560,20 @@ app.delete(
 
 app.post("/api/sales", authRequired, async (req, res, next) => {
   try {
+
+      await autoCloseCashSession();
+
+        const openSession = await get(
+      "SELECT id FROM cash_sessions WHERE status = 'OPEN' LIMIT 1"
+    );
+
+    if (!openSession) {
+      throw createError(
+        "Debes abrir caja antes de realizar ventas",
+        400
+      );
+    }
+
     const inputItems = Array.isArray(req.body.items) ? req.body.items : [];
     const paymentMethod = String(req.body.paymentMethod || "EFECTIVO")
       .trim()
@@ -871,11 +885,70 @@ app.get("/api/receipts/:receiptNumber", authRequired, async (req, res, next) => 
   }
 });
 
+async function autoCloseCashSession() {
+  const openSession = await get(
+    "SELECT * FROM cash_sessions WHERE status = 'OPEN' ORDER BY opened_at DESC LIMIT 1"
+  );
+
+  if (!openSession) {
+    return;
+  }
+
+  const openedDate = new Date(openSession.opened_at);
+  const now = new Date();
+
+  const openedDay = openedDate.toDateString();
+  const currentDay = now.toDateString();
+
+  if (openedDay !== currentDay) {
+
+    const sales = await all(
+  `
+  SELECT total
+  FROM sales
+  WHERE status = 'COMPLETED'
+  `
+);
+
+    const totalSales = sales.reduce(
+      (sum, sale) => sum + Number(sale.total),
+      0
+    );
+
+    const expectedAmount =
+      Number(openSession.opening_amount) + totalSales;
+
+    await run(
+      `
+      UPDATE cash_sessions
+      SET
+        status = 'CLOSED',
+        closed_at = CURRENT_TIMESTAMP,
+        closing_amount = ?,
+        expected_amount = ?,
+        difference = 0
+      WHERE id = ?
+      `,
+      [
+        expectedAmount,
+        expectedAmount,
+        openSession.id,
+      ]
+    );
+
+    console.log("Caja cerrada automáticamente");
+  }
+}
+
 app.get("/api/cash/current", authRequired, async (_req, res, next) => {
   try {
+
+    await autoCloseCashSession();
+
     const openSession = await get(
       "SELECT * FROM cash_sessions WHERE status = 'OPEN' ORDER BY opened_at DESC LIMIT 1"
     );
+
     const latestClosed = await get(
       "SELECT * FROM cash_sessions WHERE status = 'CLOSED' ORDER BY closed_at DESC LIMIT 1"
     );
@@ -1213,7 +1286,6 @@ async function startServer() {
     // eslint-disable-next-line no-console
     console.log(`Servidor iniciado en http://localhost:${PORT}`);
     // eslint-disable-next-line no-console
-    console.log("Usuarios de prueba: admin/admin123 y cajero/caja123");
   });
 }
 

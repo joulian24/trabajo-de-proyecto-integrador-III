@@ -11,6 +11,7 @@ let editingProductId = null;
 let paymentChart = null;
 let dailyChart = null;
 let topProductsChart = null;
+let cashSessionOpen = false;
 
 try {
   const savedUser = localStorage.getItem("pos_user");
@@ -92,6 +93,9 @@ function cacheElements() {
   ui.lowStockBody = document.getElementById("low-stock-body");
   ui.reportsMessage = document.getElementById("reports-message");
 
+  ui.paymentChartCanvas = document.getElementById("payment-method-chart");
+  ui.dailyChartCanvas = document.getElementById("daily-sales-chart");
+  ui.topProductsChartCanvas = document.getElementById("top-products-chart");
   ui.cashInfo = document.getElementById("cash-session-info");
   ui.openCashForm = document.getElementById("open-cash-form");
   ui.closeCashForm = document.getElementById("close-cash-form");
@@ -102,6 +106,11 @@ function cacheElements() {
   ui.auditLogsBody = document.getElementById("audit-logs-body");
   ui.auditMessage = document.getElementById("audit-message");
   ui.refreshAuditBtn = document.getElementById("refresh-audit-btn");
+
+  ui.dashboardSales = document.getElementById("dashboard-sales");
+  ui.dashboardTransactions = document.getElementById("dashboard-transactions");
+  ui.dashboardLowStock = document.getElementById("dashboard-low-stock");
+  ui.dashboardUser = document.getElementById("dashboard-user");
 }
 
 function bindEvents() {
@@ -174,6 +183,8 @@ async function switchTab(tabName) {
     await loadSalesHistory();
   } else if (tabName === "reportes") {
     await loadReports();
+  } else if (tabName === "dashboard") {
+  await loadReports();
   } else if (tabName === "auditoria" && isAdmin()) {
     await loadAuditLogs();
   }
@@ -240,7 +251,12 @@ async function restoreSession() {
 }
 
 async function loadInitialData() {
+  if (isAdmin()) {
+  switchTab("dashboard");
+} else {
   switchTab("ventas");
+}
+
   resetProductForm();
   clearMessages();
 
@@ -281,14 +297,28 @@ async function onLoginSubmit(event) {
 
 function logout(showMessage = true) {
   clearSession();
+
+  [paymentChart, dailyChart, topProductsChart].forEach((chart) => {
+    if (chart) {
+      chart.destroy();
+    }
+  });
+
+  paymentChart = null;
+  dailyChart = null;
+  topProductsChart = null;
+
   products = [];
   salesCache = [];
   cart = [];
   lastSale = null;
   editingProductId = null;
+
   ui.loginForm.reset();
   ui.historyDetail.textContent = "Selecciona una venta para ver el detalle.";
+
   showLogin();
+
   if (showMessage) {
     setMessage(ui.loginMessage, "Sesión cerrada", "info");
   }
@@ -319,10 +349,10 @@ function renderSaleProducts() {
       return true;
     }
     return (
-      product.name.toLowerCase().includes(term) ||
-      product.sku.toLowerCase().includes(term) ||
-      product.category.toLowerCase().includes(term)
-    );
+    product.name.toLowerCase().includes(term) ||
+    (product.sku || "").toLowerCase().includes(term)
+    (product.category || "").toLowerCase().includes(term)
+  );
   });
 
   if (filtered.length === 0) {
@@ -799,6 +829,18 @@ async function loadReports() {
     ui.repSubtotal.textContent = formatMoney(report.summary.subtotal);
     ui.repTax.textContent = formatMoney(report.summary.totalTax);
     ui.repRevenue.textContent = formatMoney(report.summary.totalRevenue);
+    
+ui.dashboardSales.textContent =
+  formatMoney(report.summary.totalRevenue);
+
+ui.dashboardTransactions.textContent =
+  report.summary.totalTransactions;
+
+ui.dashboardLowStock.textContent =
+  report.lowStock.length;
+
+ui.dashboardUser.textContent =
+  currentUser.username;
 
     ui.paymentBreakdownBody.innerHTML =
       report.paymentBreakdown.length === 0
@@ -950,7 +992,7 @@ function createOrUpdateChart(existingChart, canvas, config) {
     return existingChart;
   }
 
-  return new Chart(canvas, config);
+  return new Chart(canvas.getContext("2d"), config);
 }
 
 async function loadAuditLogs() {
@@ -997,7 +1039,33 @@ async function loadCashInfo() {
   }
 }
 
+function toggleSalesAvailability(enabled) {
+  ui.completeSaleBtn.disabled = !enabled;
+
+  const buttons = document.querySelectorAll(
+    "#sale-products-body button.small"
+  );
+
+  buttons.forEach((button) => {
+    button.disabled = !enabled;
+  });
+
+  if (!enabled) {
+    setMessage(
+      ui.saleMessage,
+      "Debes abrir caja antes de realizar ventas",
+      "error"
+    );
+  } else {
+    setMessage(ui.saleMessage, "", "info");
+  }
+}
+
 function renderCashInfo(cash) {
+  cashSessionOpen = !!cash.openSession;
+
+  toggleSalesAvailability(cashSessionOpen);
+  
   if (!cash.openSession) {
     const latest = cash.latestClosed;
     if (!latest) {
@@ -1065,10 +1133,10 @@ function setMessage(element, text, type) {
 }
 
 function formatMoney(value) {
-  return new Intl.NumberFormat("es-MX", {
+  return new Intl.NumberFormat("es-CO", {
     style: "currency",
-    currency: "MXN",
-    maximumFractionDigits: 2,
+    currency: "COP",
+    maximumFractionDigits: 0,
   }).format(Number(value || 0));
 }
 
@@ -1076,7 +1144,11 @@ function formatDate(value) {
   if (!value) {
     return "-";
   }
-  return new Date(value).toLocaleString("es-MX");
+
+  return new Date(value).toLocaleString("es-CO", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 function toDateInput(date) {
